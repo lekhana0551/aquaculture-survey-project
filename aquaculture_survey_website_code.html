@@ -1,0 +1,346 @@
+<!--
+Aquaculture Survey Website - Single File (index.html)
+Features:
+- Responsive frontend with sections: Home, About, Survey, Results, Contact
+- Survey form that stores responses to localStorage (so you can test without backend)
+- Results page that displays aggregated stats and charts (Chart.js via CDN)
+- Sample data seeded on first load
+
+How to use:
+1. Copy this entire file into `index.html`.
+2. Open in a browser. Fill survey and view Results.
+3. To reset data, open DevTools -> Application -> Local Storage -> Delete key `aq_responses`.
+
+You can later replace localStorage calls with API calls to send data to a server.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aquaculture Survey — Mini Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#f7fafc; --card:#ffffff; --accent:#0ea5a4; --muted:#6b7280; --glass: rgba(255,255,255,0.6);
+      --max-w:1000px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial; margin:0; background:linear-gradient(180deg,#eef2ff 0%, #f7fafc 100%); color:#0f172a}
+    header{background:linear-gradient(90deg, rgba(14,165,164,0.06), rgba(59,130,246,0.03));backdrop-filter: blur(6px); border-bottom:1px solid rgba(15,23,42,0.03)}
+    .navbar{max-width:var(--max-w);margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    nav a{margin-left:14px;text-decoration:none;color:var(--muted);font-weight:600}
+    .container{max-width:var(--max-w);margin:28px auto;padding:18px}
+    .hero{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:28px;background:var(--card);border-radius:14px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+    .hero h1{margin:0;font-size:28px}
+    .hero p{color:var(--muted);margin-top:8px}
+    .grid{display:grid;gap:18px}
+    .two-col{grid-template-columns:1fr 360px}
+    @media (max-width:880px){.two-col{grid-template-columns:1fr} .hero{padding:18px}}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.04)}
+    label{display:block;font-weight:600;margin-bottom:6px}
+    input[type=text],select,textarea,input[type=number]{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef7}
+    textarea{min-height:90px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent);color:white;text-decoration:none;border:none;cursor:pointer;font-weight:700}
+    .muted{color:var(--muted);font-size:14px}
+    footer{text-align:center;padding:22px;color:var(--muted)}
+    .results-list{list-style:none;padding:0;margin:0}
+    .results-list li{padding:8px 0;border-bottom:1px dashed rgba(15,23,42,0.03)}
+    .small{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="navbar">
+      <div class="brand">
+        <div class="logo">AQ</div>
+        <div>
+          <div style="font-weight:700">Aquaculture Survey</div>
+          <div class="small">Frontend mini project</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#survey">Survey</a>
+        <a href="#results">Results</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <div style="max-width:640px">
+        <h1>A simple Aquaculture Survey website</h1>
+        <p>Collect survey responses from local farmers about their aquaculture practices and display aggregated results with charts — built using plain HTML, CSS and JavaScript.</p>
+        <div style="margin-top:16px">
+          <a class="btn" href="#survey">Start Survey</a>
+          <a class="btn" style="background:#1f2937;margin-left:10px" href="#results">View Results</a>
+        </div>
+      </div>
+      <div style="width:320px">
+        <div class="card">
+          <h3 style="margin-top:0">Quick Info</h3>
+          <p class="muted">This demo stores responses locally in your browser (localStorage). Use Tools to clear data between tests.</p>
+          <p class="small">Fields collected: type, species, production (kg), challenges, tech adoption, comments.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid two-col" style="margin-top:20px">
+      <section id="about" class="card">
+        <h2>About the Survey</h2>
+        <p class="muted">This survey aims to understand aquaculture practices at a small scale: commonly farmed species, production volumes, challenges, and technology adoption. The frontend demonstrates collecting and visualizing that data.</p>
+        <h3>Objectives</h3>
+        <ul>
+          <li>Understand common species and methods</li>
+          <li>Identify major challenges (disease, feed, market)</li>
+          <li>Showcase survey results visually</li>
+        </ul>
+        <h3>Scope & Tools</h3>
+        <p class="small">Frontend-only demo: HTML, CSS, JavaScript and Chart.js. Replace localStorage with API endpoints for real deployments.</p>
+      </section>
+
+      <aside class="card" style="height:fit-content">
+        <h3>Survey Tips</h3>
+        <ol class="small">
+          <li>Keep questions short and clear.</li>
+          <li>Prefer multiple-choice where possible for easier aggregation.</li>
+          <li>Include an open comment for extra details.</li>
+        </ol>
+        <div style="margin-top:12px">
+          <button class="btn" id="seedBtn">Seed sample responses</button>
+          <button class="btn" id="resetBtn" style="background:#ef4444;margin-left:8px">Reset Data</button>
+        </div>
+      </aside>
+    </div>
+
+    <section id="survey" class="card" style="margin-top:18px">
+      <h2>Survey Form</h2>
+      <form id="surveyForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <label for="farmType">Type of Aquaculture</label>
+            <select id="farmType" required>
+              <option value="pond">Pond</option>
+              <option value="cage">Cage</option>
+              <option value="recirculating">Recirculating (RAS)</option>
+              <option value="tanks">Tanks</option>
+              <option value="polyculture">Polyculture</option>
+            </select>
+          </div>
+          <div>
+            <label for="species">Main Species Farmed</label>
+            <select id="species" required>
+              <option value="tilapia">Tilapia</option>
+              <option value="shrimp">Shrimp</option>
+              <option value="catfish">Catfish</option>
+              <option value="carp">Carp</option>
+              <option value="mollusks">Mollusks</option>
+              <option value="mixed">Mixed / Others</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+          <div>
+            <label for="production">Annual Production (kg)</label>
+            <input id="production" type="number" min="0" placeholder="e.g. 1200" required />
+          </div>
+          <div>
+            <label for="tech">Do you use advanced technology?</label>
+            <select id="tech" required>
+              <option value="no">No</option>
+              <option value="yes">Yes (aeration, sensors, RAS)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="challenges">Major Challenges (select comma separated)</label>
+          <input id="challenges" type="text" placeholder="disease, feed cost, water quality" />
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="comments">Additional Comments</label>
+          <textarea id="comments" placeholder="Any notes from the farmer"></textarea>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:12px;align-items:center">
+          <button class="btn" type="submit">Submit Response</button>
+          <div class="small" id="formMsg"></div>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" class="card" style="margin-top:18px">
+      <h2>Survey Results</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div>
+          <h3>Aggregated</h3>
+          <ul class="results-list" id="aggList"></ul>
+        </div>
+        <div>
+          <h3>Charts</h3>
+          <canvas id="speciesChart" style="max-height:240px"></canvas>
+          <canvas id="typeChart" style="max-height:240px;margin-top:12px"></canvas>
+        </div>
+      </div>
+      <div style="margin-top:14px" class="card">
+        <h3>Recent Responses</h3>
+        <ul id="recentResponses"></ul>
+      </div>
+    </section>
+
+    <section id="contact" class="card" style="margin-top:18px">
+      <h2>Contact / Notes</h2>
+      <p class="muted">This frontend is a demonstration. To make it production-ready:</p>
+      <ol>
+        <li>Replace localStorage with POST calls to an API endpoint.</li>
+        <li>Add authentication if needed and server-side validation.</li>
+        <li>Host static files on GitHub Pages, Netlify, or Vercel; backend on any cloud provider.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <footer>
+    © <span id="year"></span> Aquaculture Survey Mini Project — Built with ❤️
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // LocalStorage key
+    const STORAGE_KEY = 'aq_responses';
+
+    // Utilities
+    function loadResponses(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      try{ return JSON.parse(raw) }catch(e){ return [] }
+    }
+    function saveResponses(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)) }
+
+    // Seed sample data
+    const sampleData = [
+      {type:'pond', species:'tilapia', production:1200, tech:'no', challenges:'disease, feed', comments:'Good season'},
+      {type:'cage', species:'carp', production:800, tech:'no', challenges:'predator, feed', comments:''},
+      {type:'pond', species:'shrimp', production:500, tech:'yes', challenges:'disease, water quality', comments:'Using aeration'},
+      {type:'recirculating', species:'tilapia', production:2000, tech:'yes', challenges:'cost', comments:'High initial cost'},
+      {type:'tanks', species:'catfish', production:600, tech:'no', challenges:'market', comments:'Market price low'}
+    ];
+
+    // DOM elements
+    const form = document.getElementById('surveyForm');
+    const msg = document.getElementById('formMsg');
+    const aggList = document.getElementById('aggList');
+    const recent = document.getElementById('recentResponses');
+
+    // Charts
+    const speciesCtx = document.getElementById('speciesChart').getContext('2d');
+    const typeCtx = document.getElementById('typeChart').getContext('2d');
+    let speciesChart, typeChart;
+
+    function aggregateData(data){
+      const bySpecies = {};
+      const byType = {};
+      let totalProduction = 0;
+      data.forEach(d=>{
+        bySpecies[d.species] = (bySpecies[d.species]||0)+1;
+        byType[d.type] = (byType[d.type]||0)+1;
+        totalProduction += Number(d.production) || 0;
+      })
+      return {count:data.length, bySpecies, byType, totalProduction}
+    }
+
+    function renderAggregates(){
+      const data = loadResponses();
+      const agg = aggregateData(data);
+      aggList.innerHTML = '';
+      const items = [
+        `Total responses: ${agg.count}`,
+        `Total annual production (sum): ${agg.totalProduction} kg`,
+        `Top species counts: ${Object.entries(agg.bySpecies).map(([k,v])=>`${k} (${v})`).join(', ')}`,
+        `Types: ${Object.entries(agg.byType).map(([k,v])=>`${k} (${v})`).join(', ')}`
+      ];
+      items.forEach(it=>{const li=document.createElement('li');li.textContent=it;aggList.appendChild(li)})
+
+      // Recent list
+      recent.innerHTML='';
+      data.slice().reverse().slice(0,8).forEach(r=>{
+        const li = document.createElement('li');
+        li.style.padding='8px 0';
+        li.textContent = `${r.species} — ${r.type} — ${r.production} kg — tech:${r.tech}`;
+        recent.appendChild(li);
+      })
+
+      renderCharts(agg);
+    }
+
+    function renderCharts(agg){
+      const speciesLabels = Object.keys(agg.bySpecies);
+      const speciesData = Object.values(agg.bySpecies);
+      const typeLabels = Object.keys(agg.byType);
+      const typeData = Object.values(agg.byType);
+
+      if(speciesChart) speciesChart.destroy();
+      if(typeChart) typeChart.destroy();
+
+      speciesChart = new Chart(speciesCtx, {type:'doughnut',data:{labels:speciesLabels,datasets:[{data:speciesData}]}, options:{plugins:{legend:{position:'bottom'}}}});
+      typeChart = new Chart(typeCtx, {type:'bar',data:{labels:typeLabels,datasets:[{label:'Count',data:typeData}]}, options:{plugins:{legend:{display:false}}}});
+    }
+
+    // Form submit
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const obj = {
+        type: document.getElementById('farmType').value,
+        species: document.getElementById('species').value,
+        production: Number(document.getElementById('production').value) || 0,
+        tech: document.getElementById('tech').value,
+        challenges: document.getElementById('challenges').value.trim(),
+        comments: document.getElementById('comments').value.trim(),
+        ts: Date.now()
+      };
+      const arr = loadResponses();
+      arr.push(obj);
+      saveResponses(arr);
+      msg.textContent = 'Saved ✅';
+      setTimeout(()=>msg.textContent='',1400);
+      form.reset();
+      renderAggregates();
+    })
+
+    // Seed & Reset
+    document.getElementById('seedBtn').addEventListener('click', ()=>{
+      const existing = loadResponses();
+      if(existing.length>0){ if(!confirm('There are existing responses. Append sample data?')) return }
+      const merged = existing.concat(sampleData);
+      saveResponses(merged);
+      renderAggregates();
+    })
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      if(!confirm('Clear all stored responses?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderAggregates();
+    })
+
+    // Initialize on load
+    (function init(){
+      // If empty, seed a couple so charts are visible
+      if(loadResponses().length===0){ saveResponses(sampleData.slice(0,2)) }
+      renderAggregates();
+    })();
+
+  </script>
+</body>
+</html>
